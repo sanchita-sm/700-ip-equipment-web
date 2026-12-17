@@ -1,6 +1,6 @@
 // ---------- P1: ข้อมูลอุปกรณ์ ----------
 const equipments = [
-    { id: 1, name: "กล้อง Canon E0S R50", category: "กล้อง", status: "available" },
+    { id: 1, name: "กล้อง Canon EOS R50", category: "กล้อง", status: "available" },
     { id: 2, name: "ขาตั้งกล้อง", category: "กล้อง", status: "borrowed" },
     { id: 3, name: "โปรเจกเตอร์", category: "นำเสนอ", status: "available" },
     { id: 4, name: "ไมโครโฟนไร้สาย", category: "เสียง", status: "available" },
@@ -28,7 +28,13 @@ function createCard(item) {
     status.className = "status " + item.status;
     status.textContent = item.status === "available" ? "ว่าง" : "ถูกยืม";
 
-    card.append(title, category, status);
+    const button = document.createElement("button");
+    button.className = "btn";
+    button.textContent = item.status === "available" ? "ยืม" : "คืน";
+    button.addEventListener("click", () => toggleStatus(item.id));
+
+    card.append(title, category, status, button);
+
     return card;
 }
 
@@ -54,7 +60,7 @@ function applyFilters() {
 
 searchInput.addEventListener("input", applyFilters);
 
-// ---------- P4: กรองตามหมวด และนับจํา นวน ----------
+// ---------- P4: กรองตามหมวด และนับจํานวน ----------
 const categorySelect = document.querySelector("#category");
 const summary = document.querySelector("#summary");
 
@@ -75,5 +81,33 @@ function updateSummary(list) {
 
 categorySelect.addEventListener("change", applyFilters);
 
+// ---------- P5: ยืม/คืน และ localStorage ----------
+const STORAGE_KEY = "equipment-status";
+
+function toggleStatus(id) {
+    const item = equipments.find((e) => e.id === id);
+    item.status = item.status === "available" ? "borrowed" : "available";
+    saveStatus();
+    applyFilters();
+}
+
+function saveStatus() {
+    const data = {};
+    equipments.forEach((item) => {
+        data[item.id] = item.status;
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function loadStatus() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === null) return;
+    const data = JSON.parse(saved);
+    equipments.forEach((item) => {
+        if (data[item.id]) item.status = data[item.id];
+    });
+}
+
 // ---------- เริ่มทำงาน (ส่วนนี้อยู่ท้ายไฟล์เสมอ) ----------
+loadStatus();
 applyFilters();
